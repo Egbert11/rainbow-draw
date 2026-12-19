@@ -73,13 +73,46 @@ describe('Rainbow Draw studio app', () => {
 
     const soundBtn = screen.getByRole('button', { name: '关闭音效' });
     expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('声音开')).toBeInTheDocument();
+    expect(screen.getByText('音效开')).toBeInTheDocument();
 
     fireEvent.click(soundBtn);
-    expect(screen.getByText('已静音')).toBeInTheDocument();
+    expect(screen.getByText('音效关')).toBeInTheDocument();
 
     const canvas = screen.getByLabelText('宝宝涂鸦画布');
     expect(canvas).toHaveClass('touch-none');
+  });
+
+  it('plays optional background music independently and pauses it while hidden', () => {
+    const startMusic = vi.spyOn(drawAudio, 'startMusic').mockReturnValue(true);
+    const pauseMusic = vi.spyOn(drawAudio, 'pauseMusic').mockImplementation(() => {});
+    const stopMusic = vi.spyOn(drawAudio, 'stopMusic').mockImplementation(() => {});
+    const isHidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+
+    render(<App />);
+    const musicButton = screen.getByRole('button', { name: '背景音乐' });
+    expect(musicButton).toHaveAttribute('aria-pressed', 'false');
+    expect(startMusic).not.toHaveBeenCalled();
+
+    fireEvent.click(musicButton);
+    expect(musicButton).toHaveAttribute('aria-pressed', 'true');
+    expect(startMusic).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: '关闭音效' }));
+    expect(musicButton).toHaveAttribute('aria-pressed', 'true');
+    expect(stopMusic).not.toHaveBeenCalled();
+
+    isHidden.mockReturnValue(true);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(pauseMusic).toHaveBeenCalledTimes(1);
+
+    isHidden.mockReturnValue(false);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(startMusic).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(musicButton);
+    expect(musicButton).toHaveAttribute('aria-pressed', 'false');
+    expect(stopMusic).toHaveBeenCalledTimes(1);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(startMusic).toHaveBeenCalledTimes(2);
   });
 
   it('switches brush types, colors, sizes, and stamps cleanly', () => {

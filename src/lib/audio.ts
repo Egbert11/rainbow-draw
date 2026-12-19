@@ -1,5 +1,11 @@
+import { createBackgroundMusic } from './backgroundMusic';
+
 class DrawAudioEngine {
   private ctx: AudioContext | null = null;
+  private musicBuffer: AudioBuffer | null = null;
+  private musicSource: AudioBufferSourceNode | null = null;
+  private musicStartedAt = 0;
+  private musicOffset = 0;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -10,12 +16,43 @@ class DrawAudioEngine {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
       void this.ctx.resume().catch(() => {
         // Ignore resume error outside user gesture
       });
     }
     return this.ctx;
+  }
+
+  startMusic(): boolean {
+    if (this.musicSource) return true;
+    const ctx = this.ensureContext();
+    if (!ctx || ctx.state === 'closed') return false;
+
+    this.musicBuffer ??= createBackgroundMusic(ctx);
+    const source = ctx.createBufferSource();
+    source.buffer = this.musicBuffer;
+    source.loop = true;
+    source.connect(ctx.destination);
+    this.musicStartedAt = ctx.currentTime;
+    source.start(this.musicStartedAt, this.musicOffset);
+    this.musicSource = source;
+    return true;
+  }
+
+  pauseMusic(): void {
+    if (!this.musicSource || !this.ctx || !this.musicBuffer) return;
+
+    const elapsed = this.ctx.currentTime - this.musicStartedAt;
+    this.musicOffset = (this.musicOffset + elapsed) % this.musicBuffer.duration;
+    this.musicSource.stop();
+    this.musicSource.disconnect();
+    this.musicSource = null;
+  }
+
+  stopMusic(): void {
+    this.pauseMusic();
+    this.musicOffset = 0;
   }
 
   unlock(): void {

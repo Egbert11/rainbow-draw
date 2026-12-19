@@ -12,7 +12,7 @@
 
 ## 目录结构
 - `src/draw/`：纯逻辑模块（调色盘/画笔配置、绘画几何与彩虹色计算、20 步撤销重做栈、填色底稿矢量定义、画作导出合成）
-- `src/lib/`：Web Audio API 音效与中文读色引擎 (`audio.ts`)
+- `src/lib/`：Web Audio API 音效、中文读色与离线木琴配乐 (`audio.ts`、`backgroundMusic.ts`)
 - `src/components/`：画布面板、工具栏、底稿选择器、清空确认弹窗等 UI 组件
 - `src/test/`：Vitest 测试初始化与全局 setup
 - `public/`：SVG 图标及 PIL 生成的 PWA PNG 图标（`apple-touch-icon.png`、`pwa-192x192.png`、`pwa-512x512.png`）
@@ -25,6 +25,9 @@ npm test
 npm run lint
 npm run build
 ```
+
+## 发布约定
+- 功能修改完成并通过测试、静态检查和构建后，默认提交相关改动并推送到 `main`，通过 GitHub Actions 部署。跟进部署结果并核验线上入口。
 
 ## 工程约定
 - 代码标识符与注释使用英文，UI 文案使用亲切简洁的简体中文。

@@ -3,6 +3,7 @@ import {
   Download,
   Home,
   MessageSquareText,
+  Music2,
   Palette,
   Redo2,
   Sparkles,
@@ -11,7 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { resolvePlaygroundUrl } from './lib/portal';
 import { BrushDock } from './components/BrushDock';
 import { ClearConfirmModal } from './components/ClearConfirmModal';
@@ -48,6 +49,7 @@ export function App() {
 
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [musicEnabled, setMusicEnabled] = useState(false);
   const [showClearModal, setShowClearModal] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
@@ -60,6 +62,21 @@ export function App() {
 
   const activeSize = STROKE_SIZES.find((s) => s.id === strokeSizeId) ?? STROKE_SIZES[1];
   const activeTemplate = TEMPLATE_MAP[templateId];
+
+  useEffect(() => {
+    if (!musicEnabled) return;
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) drawAudio.pauseMusic();
+      else drawAudio.startMusic();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      drawAudio.stopMusic();
+    };
+  }, [musicEnabled]);
 
   const showToast = useCallback((text: string) => {
     setToastText(text);
@@ -235,12 +252,12 @@ export function App() {
               {soundEnabled ? (
                 <>
                   <Volume2 className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                  <span>声音开</span>
+                  <span>音效开</span>
                 </>
               ) : (
                 <>
                   <VolumeX className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                  <span>已静音</span>
+                  <span>音效关</span>
                 </>
               )}
             </button>
@@ -258,6 +275,21 @@ export function App() {
             >
               <MessageSquareText className="h-4 w-4" aria-hidden="true" />
               <span>{voiceEnabled ? '读色开' : '读色关'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMusicEnabled(musicEnabled ? false : drawAudio.startMusic())}
+              aria-label="背景音乐"
+              aria-pressed={musicEnabled}
+              className={`inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-2xl border-2 border-b-4 px-2.5 py-1.5 text-xs font-black transition active:translate-y-0.5 active:border-b-2 sm:text-sm ${
+                musicEnabled
+                  ? 'border-violet-300 border-b-violet-400 bg-violet-50 text-violet-800'
+                  : 'border-slate-300 border-b-slate-400 bg-slate-100 text-slate-500'
+              }`}
+            >
+              <Music2 className="h-4 w-4" aria-hidden="true" />
+              <span>{musicEnabled ? '音乐开' : '音乐关'}</span>
             </button>
 
             <button
