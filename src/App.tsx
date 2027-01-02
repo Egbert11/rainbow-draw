@@ -215,7 +215,7 @@ export function App() {
           {/* Home Link + Title */}
           <div className="flex items-center gap-2">
             <a
-              href={resolvePlaygroundUrl()}
+              target="_top" href={resolvePlaygroundUrl() + '?zone=' + ('study')}
               className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl border-2 border-b-4 border-sky-200 border-b-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-black text-sky-800 transition active:translate-y-0.5 active:border-b-2 sm:text-sm"
               aria-label="返回 KVLab 乐园首页"
             >

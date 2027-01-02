@@ -68,7 +68,8 @@ describe('Rainbow Draw studio app', () => {
     render(<App />);
 
     const homeLink = screen.getByRole('link', { name: '返回 KVLab 乐园首页' });
-    expect(homeLink).toHaveAttribute('href', 'https://game.kvlab.cn/');
+    expect(homeLink).toHaveAttribute('target', '_top');
+    expect(homeLink).toHaveAttribute('href', 'https://game.kvlab.cn/?zone=study');
     expect(screen.getByRole('heading', { name: '彩色画板' })).toBeInTheDocument();
 
     const soundBtn = screen.getByRole('button', { name: '关闭音效' });
